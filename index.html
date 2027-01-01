@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>FHTM Kitchen Lab</title>
+<meta name="theme-color" content="#0b1a4a">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+  html, body { margin: 0; height: 100%; background: #0b1a4a; }
+  body { box-sizing: border-box; padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom); }
+  iframe { display: block; width: 100%; height: 100%; border: 0; }
+</style>
+</head>
+<body>
+<iframe id="app" title="FHTM Kitchen Lab" allow="camera; microphone; clipboard-write; fullscreen"></iframe>
+<script>
+  // STEP: paste your web app link between the quotes. It ends in /exec
+  var APP_URL = 'https://script.google.com/macros/s/AKfycbyBkDOSOswtWNYInUHEkYWRKRpwqxypqsTg3Chfz52H-tiGXxdB9BRSPW8fHVHOjOBjFQ/exec';
+
+  var frame = document.getElementById('app');
+  if (APP_URL.indexOf('https://script.google.com/') === 0) {
+    frame.src = APP_URL + location.search;
+  } else {
+    document.body.innerHTML = '<p style="color:#fff;font:16px sans-serif;padding:24px">Open index.html and paste your web app link into APP_URL.</p>';
+  }
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+</script>
+</body>
+</html>
