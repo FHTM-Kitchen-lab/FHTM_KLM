@@ -62,14 +62,23 @@
     $('go').hidden = false;
     $('steps').textContent = 'Tap below to add the app to your home screen.';
   });
-  window.addEventListener('appinstalled', openApp);
+  // A page opened from a QR code can't close its own tab, so end on a clear "done" screen.
+  function showDone() {
+    $('go').hidden = true;
+    $('skip').hidden = true;
+    document.querySelector('#install h1').textContent = 'You\u2019re all set';
+    $('steps').textContent = 'Close this tab, then open Kitchen Lab from your home screen. The icon may take a moment to appear.';
+  }
+  window.addEventListener('appinstalled', showDone);
 
   $('go').onclick = function () {
     if (!installEvent) return;
     var request = installEvent;
     installEvent = null;
     request.prompt();
-    request.userChoice.then(openApp, openApp); // close this page whether they accept or cancel
+    request.userChoice.then(function (choice) {
+      if (choice.outcome === 'accepted') showDone(); else openApp();
+    }, openApp);
   };
   $('skip').onclick = openApp;
 
