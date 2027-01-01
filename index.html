@@ -13,6 +13,67 @@
   body { box-sizing: border-box; padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom); }
   iframe { display: block; width: 100%; height: 100%; border: 0; }
 </style>
+<script>
+// Install card for students who open this page from the QR code
+(function () {
+  var standalone = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+  if (standalone) return; // already opened as an installed app
+
+  var ua = navigator.userAgent;
+  var ios = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  var android = /Android/.test(ua);
+  var inApp = /FBAN|FBAV|FB_IAB|Instagram|Line\/|TikTok|musical_ly/.test(ua); // Messenger, Facebook, etc.
+  var installEvent = null, card = null, closed = false;
+
+  function show(text, canInstall) {
+    if (closed || !document.body) return;
+    if (!card) {
+      var style = document.createElement('style');
+      style.textContent =
+        '#kl-install{position:fixed;left:12px;right:12px;top:calc(12px + env(safe-area-inset-top,0px));margin:auto;max-width:420px;' +
+        'z-index:2147483647;display:flex;gap:10px;align-items:center;padding:12px;border-radius:16px;background:#fff;color:#0f172a;' +
+        'border:1px solid #e2e8f0;box-shadow:0 10px 30px rgba(15,23,42,.25);font:14px/1.4 system-ui,sans-serif}' +
+        '#kl-install p{margin:0;flex:1}#kl-install b{display:block}' +
+        '#kl-install button{min-height:44px;min-width:44px;border:0;border-radius:12px;font:600 14px system-ui,sans-serif;cursor:pointer}' +
+        '#kl-install .go{background:#17366f;color:#fff;padding:0 16px}#kl-install .x{background:transparent;color:inherit;font-size:22px}' +
+        '@media (prefers-color-scheme:dark){#kl-install{background:#242526;color:#e4e6eb;border-color:#393a3b}#kl-install .go{background:#69b8ff;color:#0b2235}}';
+      document.head.appendChild(style);
+      card = document.createElement('div');
+      card.id = 'kl-install';
+      card.setAttribute('role', 'dialog');
+      card.setAttribute('aria-label', 'Install app');
+      card.innerHTML = '<p><b>Get the Kitchen Lab app</b><span></span></p>' +
+        '<button type="button" class="go">Install</button><button type="button" class="x" aria-label="Close">×</button>';
+      card.querySelector('.x').onclick = function () { closed = true; card.remove(); };
+      card.querySelector('.go').onclick = function () {
+        if (!installEvent) return;
+        installEvent.prompt();
+        installEvent = null;
+        card.remove();
+        closed = true;
+      };
+      document.body.appendChild(card);
+    }
+    card.querySelector('span').textContent = text;
+    card.querySelector('.go').style.display = canInstall ? '' : 'none';
+  }
+
+  window.addEventListener('beforeinstallprompt', function (e) {
+    e.preventDefault();
+    installEvent = e;
+    show('Add it to your home screen for quick access.', true);
+  });
+  window.addEventListener('appinstalled', function () { closed = true; if (card) card.remove(); });
+
+  window.addEventListener('load', function () {
+    if (inApp) show('Open this link in ' + (ios ? 'Safari' : 'Chrome') + ' to install it. Use the menu (⋯) in this window.', false);
+    else if (ios) show('Tap the Share button, then “Add to Home Screen”.', false);
+    else if (android) setTimeout(function () {
+      if (!installEvent) show('Open the browser menu (⋮), then tap “Install app” or “Add to Home screen”.', false);
+    }, 3000);
+  });
+})();
+</script>
 </head>
 <body>
 <iframe id="app" title="FHTM Kitchen Lab" allow="camera; microphone; clipboard-write; fullscreen"></iframe>
