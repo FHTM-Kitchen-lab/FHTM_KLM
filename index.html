@@ -62,25 +62,27 @@
     $('go').hidden = false;
     $('steps').textContent = 'Tap below to add the app to your home screen.';
   });
-  // A page opened from a QR code can't close its own tab, so end on a clear "done" screen.
-  function showDone() {
+  // A page opened from a QR code can't close its own tab, so both buttons end on this screen.
+  function showDone(didInstall) {
     $('go').hidden = true;
-    $('skip').hidden = true;
-    document.querySelector('#install h1').textContent = 'You\u2019re all set';
-    $('steps').textContent = 'Close this tab, then open Kitchen Lab from your home screen. The icon may take a moment to appear.';
+    document.querySelector('#install h1').textContent = didInstall ? 'You\u2019re all set' : 'All done';
+    $('steps').textContent = didInstall
+      ? 'You can close this tab. Open Kitchen Lab from your home screen once its icon appears.'
+      : 'You can close this tab.';
+    $('skip').textContent = 'Use in browser instead';
+    $('skip').onclick = openApp;
   }
-  window.addEventListener('appinstalled', showDone);
+  window.addEventListener('appinstalled', function () { showDone(true); });
 
   $('go').onclick = function () {
     if (!installEvent) return;
     var request = installEvent;
     installEvent = null;
     request.prompt();
-    request.userChoice.then(function (choice) {
-      if (choice.outcome === 'accepted') showDone(); else openApp();
-    }, openApp);
+    request.userChoice.then(function (choice) { showDone(choice.outcome === 'accepted'); },
+      function () { showDone(false); });
   };
-  $('skip').onclick = openApp;
+  $('skip').onclick = function () { showDone(false); };
 
   if (installed || !phone) {
     openApp(); // installed app and computers go straight in
